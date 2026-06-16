@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dr. Priti Singh | Birthday Universe 🌌</title>
+  
+  <!-- SEO Meta Tags -->
+  <meta name="description" content="A magical, interactive birthday celebration website for Dr. Priti Singh (Pediatrician). Filled with sparkles, smiles, memories, and love.">
+  <meta name="theme-color" content="#ff65a3">
+  
+  <!-- FontAwesome & Google Fonts -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Sacramento&display=swap" rel="stylesheet">
+  
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Floating Audio Controls -->
+  <div id="audio-control-container" class="glass-panel hidden">
+    <button id="audio-toggle-btn" class="audio-btn" aria-label="Toggle Background Music">
+      <i class="fas fa-music animated-pulse"></i>
+      <span class="music-wave-bar"></span>
+      <span class="music-wave-bar"></span>
+      <span class="music-wave-bar"></span>
+    </button>
+  </div>
+
+  <!-- Ambient Dynamic Particle Background Canvas -->
+  <canvas id="ambient-particles"></canvas>
+  <canvas id="fireworks-canvas"></canvas>
+
+  <!-- ==================== VERIFICATION GATES ==================== -->
+  <div id="verification-overlay">
+    
+    <!-- Loading Screen (Screen 0) -->
+    <div id="screen-loading" class="verification-card glass-panel active">
+      <div class="glow-orb pink"></div>
+      <div class="verification-logo">
+        <i class="fa-solid fa-galaxy-star fa-spin-slow"></i>
+        <span class="pulse-ring"></span>
+      </div>
+      <h2 class="shimmer-text">Accessing Birthday Universe...</h2>
+      <p class="sub-status">Decrypting magical timelines...</p>
+      
+      <div class="progress-container">
+        <div class="progress-bar" id="load-progress"></div>
+      </div>
+      <div class="progress-percentage" id="load-pct">0%</div>
+    </div>
+
+    <!-- Gate 1: Restricted Access (Are you Dr. Priti?) -->
+    <div id="screen-gate-1" class="verification-card glass-panel">
+      <div class="glow-orb lavender"></div>
+      <div class="alert-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+      <h2 class="section-title text-gold">🚨 Restricted Access 🚨</h2>
+      <p class="verification-desc">This digital universe contains highly confidential and extremely cute birthday material.</p>
+      
+      <h3 class="question-text">Are you Dr. Priti Singh?</h3>
+      
+      <div class="btn-group">
+        <button id="gate1-yes" class="magic-btn btn-gold">YES ✨</button>
+        <button id="gate1-no" class="magic-btn btn-outline">NO</button>
+      </div>
+    </div>
+
+    <!-- Gate 1 NO screen: Imposter Lock Screen -->
+    <div id="screen-gate-1-no" class="verification-card glass-panel">
+      <div class="glow-orb red"></div>
+      <div class="alert-icon"><i class="fa-solid fa-hand-holding-heart text-pink"></i></div>
+      <h2 class="section-title">Access Denied 😎</h2>
+      <p class="verification-desc large">Sorry! This magical birthday world is reserved exclusively for Dr. Priti Singh.</p>
+      
+      <div class="btn-group">
+        <button id="gate1-no-back" class="magic-btn btn-pink"><i class="fa-solid fa-arrow-left"></i> Go Back</button>
+      </div>
+    </div>
+
+    <!-- Gate 2: Cuteness Verification -->
+    <div id="screen-gate-2" class="verification-card glass-panel">
+      <div class="glow-orb pink"></div>
+      <div class="alert-icon"><i class="fa-solid fa-circle-question"></i></div>
+      <h2 class="section-title">Security Check</h2>
+      <p class="verification-desc">The database requires personality confirmation.</p>
+      
+      <h3 class="question-text">Are you cute?</h3>
+      
+      <div class="btn-group runaway-container">
+        <button id="gate2-yes" class="magic-btn btn-lavender">YES 😌</button>
+        <button id="gate2-no" class="magic-btn btn-outline runaway-btn">NO 🙄</button>
+      </div>
+      <div id="gate2-toast" class="runaway-toast"></div>
+    </div>
+
+    <!-- Gate 3: Angel Verification -->
+    <div id="screen-gate-3" class="verification-card glass-panel">
+      <div class="glow-orb gold"></div>
+      <div class="alert-icon"><i class="fa-solid fa-shield-heart"></i></div>
+      <h2 class="section-title">Final Security Check</h2>
+      <p class="verification-desc">Confirm your celestial classification.</p>
+      
+      <h3 class="question-text">Who is the real angel?</h3>
+      
+      <div class="btn-group vertical runaway-container">
+        <button id="gate3-yes" class="magic-btn btn-gold w-100">Dr. Priti Singh ❤️</button>
+        <button id="gate3-no" class="magic-btn btn-outline w-100 runaway-btn">Someone Else</button>
+      </div>
+      <div id="gate3-toast" class="runaway-toast"></div>
+    </div>
+
+    <!-- Gate 3 Verification Sequence (Screen Loading Simulation) -->
+    <div id="screen-gate-verifying" class="verification-card glass-panel">
+      <div class="glow-orb pink-lavender"></div>
+      <div class="pulse-loader">
+        <div class="inner-circle"></div>
+        <i class="fa-solid fa-heart fa-beat"></i>
+      </div>
+      <h2 id="verify-status-title" class="shimmer-text">Verifying Credentials...</h2>
+      
+      <div class="verification-steps">
+        <div class="step-item" id="step-1"><i class="fa-solid fa-circle-notch fa-spin"></i> Checking pediatric records...</div>
+        <div class="step-item" id="step-2"><i class="fa-solid fa-circle-notch fa-spin"></i> Checking smile database...</div>
+        <div class="step-item" id="step-3"><i class="fa-solid fa-circle-notch fa-spin"></i> Checking angel status...</div>
+        <div class="step-item" id="step-4"><i class="fa-solid fa-circle-notch fa-spin"></i> Checking cuteness level...</div>
+        <div class="step-item" id="step-5"><i class="fa-solid fa-circle-notch fa-spin"></i> Checking birthday authorization...</div>
+      </div>
+      
+      <div class="progress-container">
+        <div class="progress-bar" id="verify-progress"></div>
+      </div>
+      <div class="progress-percentage" id="verify-pct">0%</div>
+    </div>
+
+    <!-- Gate 3 Welcome Screen -->
+    <div id="screen-gate-welcome" class="verification-card glass-panel">
+      <div class="glow-orb gold-sparkle"></div>
+      <h2 class="rainbow-text subtitle">Identity Confirmed!</h2>
+      <h1 class="welcome-heading">WELCOME<br>DR. PRITI SINGH</h1>
+      
+      <p class="verification-desc">Press below to enter your universe...</p>
+      
+      <button id="btn-enter-universe" class="magic-btn btn-gold pulse-btn">ENTER UNIVERSE ✨</button>
+    </div>
+
+  </div>
+  <!-- ==================== END VERIFICATION GATES ==================== -->
+
+  <!-- ==================== MAIN CELEBRATION APP ==================== -->
+  <main id="birthday-app" class="hidden">
+    
+    <!-- Hero / Intro Section -->
+    <header class="section-container" id="hero">
+      <div class="hero-content">
+        <div class="fancy-title-container">
+          <span class="sparkle-badge"><i class="fa-solid fa-sparkles"></i> 18th June Celebrating Perfection</span>
+          <h1 class="hero-title font-serif animate-char-split">Dr. Priti Singh</h1>
+          <p class="hero-subtitle">The girl who spreads magic, heals tiny hearts, and lights up the world.</p>
+        </div>
+        
+        <!-- Interactive Album Floating Stack -->
+        <div class="photo-stack-container">
+          <div class="photo-stack">
+            <div class="photo-card tilt-left" data-rotation="-10">
+              <img src="images/img_3399.jpg" alt="Priti Singh">
+              <span class="caption">Adventures of Priti 🏔️</span>
+            </div>
+            <div class="photo-card tilt-right" data-rotation="8">
+              <img src="images/img_3689.jpg" alt="Priti Singh">
+              <span class="caption">Warmest Sunsets 🌅</span>
+            </div>
+            <div class="photo-card active-card" data-rotation="-2">
+              <img src="images/img_3430.jpg" alt="Priti Singh">
+              <span class="caption">Our Real Angel 👼</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="scroll-indicator">
+          <span>Scroll down to see the magic</span>
+          <i class="fa-solid fa-angles-down bounce-arrow"></i>
+        </div>
+      </div>
+    </header>
+
+    <!-- Section: The Girl Who Chose Healing -->
+    <section class="section-container content-section" id="healing">
+      <div class="container grid-container">
+        <div class="text-block glass-card left-reveal">
+          <span class="section-badge"><i class="fa-solid fa-seedling"></i> Her Journey</span>
+          <h2 class="section-header font-serif animate-char-split">The Girl Who Chose Healing ❤️</h2>
+          <p class="section-text">
+            Some are born to occupy space, but Priti was born to fill it with light. From early on, she held a gentle curiosity for the world and a deep empathy for the fragile. She chose a path of dedication, turning her brilliance into a shield of care for the most innocent among us.
+          </p>
+          <div class="quote-box">
+            <i class="fa-solid fa-quote-left"></i>
+            <p>Healing does not just mean making the body whole; it means making little souls feel safe, heard, and cherished.</p>
+          </div>
+        </div>
+        <div class="visual-block right-reveal">
+          <div class="aesthetic-frame">
+            <img class="parallax-img" src="images/img_3614.jpg" alt="Dr. Priti Singh">
+            <div class="frame-decor"><i class="fa-solid fa-heart"></i></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section: The Doctor Loved By Kids -->
+    <section class="section-container content-section" id="pediatrician">
+      <div class="container grid-container reverse">
+        <div class="visual-block left-reveal">
+          <div class="aesthetic-frame polaroid-style">
+            <img class="parallax-img" src="images/img_3683.jpg" alt="Dr. Priti Singh on Suspension Bridge">
+            <div class="frame-decor"><i class="fa-solid fa-teddy-bear"></i></div>
+          </div>
+        </div>
+        <div class="text-block glass-card right-reveal">
+          <span class="section-badge"><i class="fa-solid fa-stethoscope"></i> Pediatric Care Extraordinaire</span>
+          <h2 class="section-header font-serif animate-char-split">The Doctor Loved By Kids 🧸</h2>
+          <p class="section-text">
+            While stethoscopes and white coats can seem intimidating, Dr. Priti has a secret superpower: a smile that turns tears into giggles. Her pediatric room isn't just a clinic; it's a zone of safety where little patients find a friend who truly understands them.
+          </p>
+          <div class="interactive-toy-box">
+            <div class="toy-item" data-bubble="Priti heals kids with magical candy vibes!"><i class="fa-solid fa-ghost-sweet"></i><span>Candy Cure</span></div>
+            <div class="toy-item" data-bubble="One smile is scientifically proven to reduce fever!"><i class="fa-solid fa-face-smile-wink"></i><span>Smile Power</span></div>
+            <div class="toy-item" data-bubble="She speaks fluent baby babble, kid giggles, and teen code!"><i class="fa-solid fa-comments"></i><span>Baby Whisperer</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section: The Real Angel -->
+    <section class="section-container content-section" id="angel">
+      <div class="container grid-container">
+        <div class="text-block glass-card left-reveal">
+          <span class="section-badge"><i class="fa-solid fa-wand-magic-sparkles"></i> Celestial Status</span>
+          <h2 class="section-header font-serif animate-char-split">The Real Angel 👼</h2>
+          <p class="section-text">
+            Angels don't always reside in the sky. Sometimes they wear scrubs, study medical textbooks, and work late nights ensuring a little one is resting comfortably. If you look closely, you can see the glow of her wings in the care she pours into her work.
+          </p>
+          
+          <!-- Interactive Wings Hover Reveal -->
+          <div class="angel-wing-reveal-container">
+            <p class="hover-tip">Hover/Tap to reveal her wings</p>
+            <div class="angel-wings-interactive">
+              <div class="wing left-wing"></div>
+              <div class="wing right-wing"></div>
+              <div class="wing-center-icon"><i class="fa-solid fa-heart"></i></div>
+            </div>
+          </div>
+        </div>
+        <div class="visual-block right-reveal">
+          <div class="aesthetic-frame custom-mask">
+            <img class="parallax-img" src="images/img_3820.jpg" alt="Priti on Bridge">
+            <div class="sparkle-elements">
+              <span class="sparkle sp-1">✨</span>
+              <span class="sparkle sp-2">✨</span>
+              <span class="sparkle sp-3">💖</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section: The Queen of Smiles -->
+    <section class="section-container content-section" id="queen">
+      <div class="container grid-container reverse">
+        <div class="visual-block left-reveal">
+          <div class="aesthetic-frame shape-circle">
+            <img class="parallax-img" src="images/img_4260.jpg" alt="Priti Smiling Close Up">
+            <div class="frame-decor"><i class="fa-solid fa-crown"></i></div>
+          </div>
+        </div>
+        <div class="text-block glass-card right-reveal">
+          <span class="section-badge"><i class="fa-solid fa-crown"></i> Smile Majesty</span>
+          <h2 class="section-header font-serif animate-char-split">The Queen of Smiles 👑</h2>
+          <p class="section-text">
+            Her smile holds a therapeutic resonance. It has the ability to defuse stress, brighten dark days, and remind everyone around her that life is filled with sweetness. A true royalty of positivity.
+          </p>
+          <div class="smile-meter-container">
+            <span class="meter-label">Smile Radiance Index:</span>
+            <div class="meter-bar">
+              <div class="meter-fill" style="width: 100%"></div>
+            </div>
+            <span class="meter-value">10,000,000% (Infinite) 🌟</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section: Another Year More Beautiful -->
+    <section class="section-container" id="scrapbook">
+      <div class="scrapbook-header">
+        <span class="section-badge"><i class="fa-solid fa-images"></i> Memory Album</span>
+        <h2 class="section-header text-center font-serif text-white">Another Year More Beautiful ✨</h2>
+        <p class="text-center text-pastel-pink max-600">A collection of captured memories, laughter, adventures, and the infinite beauty of Dr. Priti.</p>
+      </div>
+
+      <!-- Scrapbook Grid Layer -->
+      <div class="scrapbook-grid">
+        
+        <!-- Polaroid Card 1 -->
+        <div class="scrapbook-item p-1 tilt-left">
+          <div class="polaroid-wrapper">
+            <div class="tape-corner"></div>
+            <img src="images/img_4326.jpg" alt="Priti Portrait">
+            <div class="polaroid-desc font-handwriting">Serene Moments 🍃</div>
+          </div>
+        </div>
+
+        <!-- Polaroid Card 2 -->
+        <div class="scrapbook-item p-2 tilt-right">
+          <div class="polaroid-wrapper">
+            <div class="tape-corner"></div>
+            <img src="images/img_4340.jpg" alt="Priti Portrait">
+            <div class="polaroid-desc font-handwriting">Golden Hour Glow 🌟</div>
+          </div>
+        </div>
+
+        <!-- Polaroid Card 3 -->
+        <div class="scrapbook-item p-3 tilt-left">
+          <div class="polaroid-wrapper">
+            <div class="tape-corner"></div>
+            <img src="images/img_3399.jpg" alt="Priti Portrait">
+            <div class="polaroid-desc font-handwriting">Himalayan Breezes 🏔️</div>
+          </div>
+        </div>
+
+        <!-- Polaroid Card 4 -->
+        <div class="scrapbook-item p-4 tilt-right">
+          <div class="polaroid-wrapper">
+            <div class="tape-corner"></div>
+            <img src="images/img_3689.jpg" alt="Priti Portrait">
+            <div class="polaroid-desc font-handwriting">Pure Happiness 💕</div>
+          </div>
+        </div>
+
+        <!-- Polaroid Card 5 -->
+        <div class="scrapbook-item p-5 tilt-left">
+          <div class="polaroid-wrapper">
+            <div class="tape-corner"></div>
+            <img src="images/img_3430.jpg" alt="Priti Portrait">
+            <div class="polaroid-desc font-handwriting">On Top of the World ❄️</div>
+          </div>
+        </div>
+
+        <!-- Polaroid Card 6 -->
+        <div class="scrapbook-item p-6 tilt-right">
+          <div class="polaroid-wrapper">
+            <div class="tape-corner"></div>
+            <img src="images/img_3614.jpg" alt="Priti Portrait">
+            <div class="polaroid-desc font-handwriting">Aesthetic Bridges 🌉</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section: Funny Statistics -->
+    <section class="section-container" id="statistics">
+      <div class="container">
+        <h2 class="section-header text-center font-serif text-gold">Highly Scientific Statistics 📊</h2>
+        <p class="text-center text-white-80 margin-bottom-xl">Real-time data fetched from the celestial server regarding Dr. Priti's parameters.</p>
+        
+        <div class="stats-grid">
+          <div class="stat-card glass-panel" data-target="100000" data-suffix="+">
+            <div class="stat-icon pink"><i class="fa-solid fa-fire"></i></div>
+            <h3 class="stat-number" id="stat-awesomeness">0</h3>
+            <p class="stat-label">Years of Awesomeness</p>
+          </div>
+          
+          <div class="stat-card glass-panel" data-target="999999" data-suffix="+">
+            <div class="stat-icon purple"><i class="fa-solid fa-face-smile"></i></div>
+            <h3 class="stat-number" id="stat-smiled">0</h3>
+            <p class="stat-label">Patients Smiled</p>
+          </div>
+          
+          <div class="stat-card glass-panel" data-target="999" data-suffix="M %">
+            <div class="stat-icon gold"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+            <h3 class="stat-number" id="stat-cuteness">0</h3>
+            <p class="stat-label">Cuteness Level</p>
+          </div>
+          
+          <div class="stat-card glass-panel" data-target="10" data-suffix="/10 (Pure)">
+            <div class="stat-icon blue"><i class="fa-solid fa-feather"></i></div>
+            <h3 class="stat-number" id="stat-angel">0</h3>
+            <p class="stat-label">Angel Energy</p>
+          </div>
+
+          <div class="stat-card glass-panel" data-target="888" data-suffix=" Billion Tons">
+            <div class="stat-icon red"><i class="fa-solid fa-earth-americas"></i></div>
+            <h3 class="stat-number" id="stat-happiness">0</h3>
+            <p class="stat-label">Happiness Spread</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section: Surprise Night Sky -->
+    <section class="section-container" id="night-sky">
+      <div class="night-background">
+        <!-- Moon and stars will be styled/animated in CSS/JS -->
+        <div class="glowing-moon"></div>
+        <div class="night-stars"></div>
+        <div class="fireflies-container"></div>
+      </div>
+      
+      <div class="sky-message-container glass-panel">
+        <div class="scroll-trigger-stars"></div>
+        <div id="sky-letter" class="letter-content font-serif">
+          <!-- Text will be typed out here dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Section: The Magical Cake Ceremony -->
+    <section class="section-container" id="cake-ceremony">
+      <div class="container cake-ceremony-content">
+        <span class="section-badge"><i class="fa-solid fa-cake-candles"></i> Virtual Celebration</span>
+        <h2 class="section-header text-center font-serif text-white">The Magical Cake Ceremony 🎂</h2>
+        <p class="text-center text-pastel-pink max-600 margin-bottom-xl">
+          It's time for the highlight! Grant microphone access to literally blow out the candles, or click to blow. Then, drag the golden knife to slice!
+        </p>
+
+        <div class="interactive-stage glass-card">
+          <!-- Mic level indicator -->
+          <div class="mic-status-container">
+            <div id="mic-status-light" class="status-light"></div>
+            <span id="mic-status-text">Microphone: Disabled (Click to activate voice blow)</span>
+          </div>
+
+          <!-- The main interactive cake workspace -->
+          <div class="cake-ceremony-workspace">
+            <div class="ceremony-cake-wrapper" id="ceremony-cake-wrapper">
+              
+              <!-- SVG Candles positioned on top of the cake image -->
+              <div class="svg-candles-container">
+                <!-- Candle 1 -->
+                <div class="ceremony-candle candle-1 active-candle" data-id="1">
+                  <div class="smoke-puff"></div>
+                  <div class="candle-flame"></div>
+                  <div class="candle-wick"></div>
+                  <div class="candle-body c-pink"></div>
+                </div>
+                <!-- Candle 2 -->
+                <div class="ceremony-candle candle-2 active-candle" data-id="2">
+                  <div class="smoke-puff"></div>
+                  <div class="candle-flame"></div>
+                  <div class="candle-wick"></div>
+                  <div class="candle-body c-lavender"></div>
+                </div>
+                <!-- Candle 3 -->
+                <div class="ceremony-candle candle-3 active-candle" data-id="3">
+                  <div class="smoke-puff"></div>
+                  <div class="candle-flame"></div>
+                  <div class="candle-wick"></div>
+                  <div class="candle-body c-gold"></div>
+                </div>
+                <!-- Candle 4 -->
+                <div class="ceremony-candle candle-4 active-candle" data-id="4">
+                  <div class="smoke-puff"></div>
+                  <div class="candle-flame"></div>
+                  <div class="candle-wick"></div>
+                  <div class="candle-body c-pink"></div>
+                </div>
+                <!-- Candle 5 -->
+                <div class="ceremony-candle candle-5 active-candle" data-id="5">
+                  <div class="smoke-puff"></div>
+                  <div class="candle-flame"></div>
+                  <div class="candle-wick"></div>
+                  <div class="candle-body c-lavender"></div>
+                </div>
+              </div>
+
+              <!-- Main Cake Image Asset (split into two halves for cutting animation) -->
+              <div class="cake-images-split">
+                <div class="cake-half cake-left-half">
+                  <img src="images/birthday_cake.png" alt="Cake Left Half">
+                </div>
+                <div class="cake-half cake-right-half">
+                  <img src="images/birthday_cake.png" alt="Cake Right Half">
+                </div>
+              </div>
+
+              <!-- Sparklers overlay -->
+              <canvas id="sparkler-canvas"></canvas>
+
+              <!-- Slice Guide overlay line -->
+              <div class="slice-guideline" id="slice-guideline">
+                <span class="slice-tip">Drag Knife Down To Cut 🔪</span>
+              </div>
+            </div>
+
+            <!-- Virtual Golden Knife that follows mouse / touch during slicing phase -->
+            <div id="golden-knife" class="hidden"><i class="fa-solid fa-wand-magic-sparkles"></i> 🔪</div>
+          </div>
+
+          <!-- Buttons Control -->
+          <div class="ceremony-controls margin-top-lg">
+            <button id="btn-activate-mic" class="magic-btn btn-lavender"><i class="fa-solid fa-microphone"></i> Activate Voice Blow</button>
+            <button id="btn-blow-fallback" class="magic-btn btn-pink"><i class="fa-solid fa-wind"></i> Blow out Candles 🌬️</button>
+            <button id="btn-cut-fallback" class="magic-btn btn-gold hidden"><i class="fa-solid fa-utensils"></i> Cut Cake 🍰</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section: Finale & One More Surprise -->
+    <section class="section-container" id="finale">
+      <div class="finale-content">
+        <div class="sparkle-circles"></div>
+        <h2 class="finale-wish font-serif shimmer-text">HAPPY BIRTHDAY</h2>
+        <h1 class="finale-name text-gold">DR. PRITI SINGH</h1>
+        <p class="finale-subtext">May your universe always be filled with sparkles, smiles, and magic.</p>
+        
+        <div class="cake-container">
+          <div class="cake">
+            <div class="candle">
+              <div class="flame"></div>
+            </div>
+            <div class="frosting"></div>
+            <div class="cake-layer"></div>
+          </div>
+        </div>
+
+        <button id="btn-final-surprise" class="magic-btn btn-pink pulse-btn margin-top-lg">
+          One More Surprise 🎁
+        </button>
+      </div>
+    </section>
+
+  </main>
+  <!-- ==================== END MAIN CELEBRATION APP ==================== -->
+
+  <!-- ==================== THE LAST CUTE SURPRISE MODAL ==================== -->
+  <div id="surprise-modal" class="modal-overlay hidden">
+    <div class="modal-card glass-panel scale-up surprise-arena-modal">
+      <button class="modal-close-btn" id="close-modal" aria-label="Close Surprise Modal"><i class="fa-solid fa-xmark"></i></button>
+      <div class="modal-header">
+        <span class="gift-icon"><i class="fa-solid fa-gift animated-bounce"></i></span>
+        <h2 class="font-serif text-gold">Magical Surprise Arena 🌟</h2>
+      </div>
+      <div class="modal-body surprise-arena-body">
+        
+        <!-- Left Side: Interactive Chibi Cartoon Dr. Priti -->
+        <div class="cartoon-avatar-container">
+          <div class="cartoon-glow-ring"></div>
+          <img src="images/cartoon_priti.png" id="chibi-cartoon" class="chibi-character float-anim" alt="Chibi Cartoon Dr. Priti">
+          <div class="music-note-spawns" id="music-notes-box"></div>
+        </div>
+
+        <!-- Right Side: Scrolling letter and action controls -->
+        <div class="surprise-message-panel">
+          <h3 class="prescription-title font-serif text-pink-gradient">Prescription for Happiness 📜</h3>
+          <div class="scrolling-message-box">
+            <p class="scrolling-message font-handwriting">
+              Dear Dr. Priti Singh, you are the most magical, kind, and beautiful angel in the universe. Seeing you smile makes the stars shine brighter. May your year be filled with epic mountain hikes, delicious coffee, warm cozy hugs, and endless giggles with your little patients! Happy Birthday! ❤️
+            </p>
+          </div>
+          
+          <div class="surprise-action-buttons">
+            <button id="btn-chibi-dance" class="magic-btn btn-pink pulse-btn w-100"><i class="fa-solid fa-person-dancing"></i> DANCE 💃</button>
+            <button id="btn-chibi-cut-again" class="magic-btn btn-gold w-100"><i class="fa-solid fa-utensils"></i> Cut Cake Again 🍰</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+  <!-- ==================== END MODAL ==================== -->
+
+  <!-- GSAP Libraries & Canvas Confetti -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+  <!-- Main Logic -->
+  <script src="script.js"></script>
+</body>
+</html>
